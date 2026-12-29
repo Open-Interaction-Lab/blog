@@ -1,0 +1,32 @@
+@font-face {
+  font-family: 'Interax Editorial Serif';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(noto-serif-sc-v5-0.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Interax Editorial Serif';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(noto-serif-sc-v5-1.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Interax Editorial Serif';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(noto-serif-sc-citation-500.woff2) format('woff2');
+  unicode-range: U+667A, U+5F15;
+}
+
+@font-face {
+  font-family: 'Interax Editorial Serif';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(noto-serif-sc-citation-600.woff2) format('woff2');
+  unicode-range: U+667A, U+5F15;
+}

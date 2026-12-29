@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1000 1000" role="img" aria-labelledby="title">
+  <title id="title">Open Interaction Lab — V03 avatar · 45° study</title>
+  <rect id="background" width="100%" height="100%" fill="#000"/>
+  <g id="tracks" transform="rotate(-15 500 500)" fill="none" stroke="#fff" stroke-width="57" stroke-linecap="butt">
+    <path id="track-1" d="M845.1417 372.3238 A368 368 0 0 1 216.8583 735.0634"/>
+    <path id="track-2" d="M154.8583 627.6762 A368 368 0 0 1 783.1417 264.9366"/>
+    <path id="track-3" d="M763.0253 419.7337 A275 275 0 0 1 298.9747 687.6535"/>
+    <path id="track-4" d="M236.9747 580.2663 A275 275 0 0 1 701.0253 312.3465"/>
+    <path id="track-5" d="M679.1891 468.1366 A182 182 0 0 1 382.8109 639.2506"/>
+    <path id="track-6" d="M320.8109 531.8634 A182 182 0 0 1 617.1891 360.7494"/>
+  </g>
+  <circle id="dot" cx="500" cy="500" r="92" fill="#fff"/>
+</svg>

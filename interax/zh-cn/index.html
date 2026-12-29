@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/svg+xml" href="../assets/oil-icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Interax 探索面向下一代人机实时交互的 Harness，连接持续对话、增量规划、并行执行与逐步交付。本文介绍框架设计、语音原型与 Live Lecture 应用。">
+<title>Interax: 面向实时人机交互的开源智能体 Harness</title>
+<link rel="canonical" href="https://open-interaction-lab.github.io/blog/interax/zh-cn/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Open Interaction Lab">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Interax: 面向实时人机交互的开源智能体 Harness">
+<meta property="og:description" content="Interax 探索面向下一代人机实时交互的 Harness，连接持续对话、增量规划、并行执行与逐步交付。本文介绍框架设计、语音原型与 Live Lecture 应用。">
+<meta property="og:url" content="https://open-interaction-lab.github.io/blog/interax/zh-cn/">
+<meta property="og:image" content="https://open-interaction-lab.github.io/blog/interax/assets/interax-social-zh.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Interax — Open Interaction Lab. 面向实时人机交互的开源智能体 Harness。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Interax: 面向实时人机交互的开源智能体 Harness">
+<meta name="twitter:description" content="Interax 探索面向下一代人机实时交互的 Harness，连接持续对话、增量规划、并行执行与逐步交付。本文介绍框架设计、语音原型与 Live Lecture 应用。">
+<meta name="twitter:image" content="https://open-interaction-lab.github.io/blog/interax/assets/interax-social-zh.png">
+<meta name="twitter:image:alt" content="Interax — Open Interaction Lab. 面向实时人机交互的开源智能体 Harness。">
+<link rel="preload" as="image" href="../assets/interax-demo-cover.webp">
+<link rel="preload" href="../assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=diagram-v4">
+<link rel="alternate" hreflang="en" href="../">
+<link rel="alternate" hreflang="zh-CN" href="./">
+</head>
+<body id="top">
+<a class="skip-link" href="#article-body">跳转到正文</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="org-brand" href="#top" aria-label="Open Interaction Lab，返回顶部"><img src="../assets/oil-mark.svg" width="32" height="32" alt=""><span>Open<br class="brand-break"> Interaction Lab</span></a>
+    <nav class="header-nav" aria-label="主导航">
+      <span class="language"><a href="../" lang="en" hreflang="en">EN</a><a href="./" lang="zh-CN" hreflang="zh-CN" aria-current="page">中文</a></span>
+    </nav>
+  </div>
+  <div class="reading-progress" aria-hidden="true"></div>
+</header>
+<main>
+<article aria-labelledby="article-title">
+  <header class="article-header">
+    <div class="title-block">
+      <h1 id="article-title"><span class="title-brand">Interax</span><span class="title-description">面向实时人机交互的<br>开源智能体 Harness</span></h1>
+    </div>
+    <div class="article-deck">
+      <p class="subtitle">让 Agent 持续工作，<br>也让交流自然继续。</p>
+      <div class="article-actions"><a class="demo-link" href="https://interax.sii.edu.cn">Try Demo</a><a class="demo-link github-button" href="https://github.com/Open-Interaction-Lab/Interax">GitHub</a></div>
+    </div>
+  </header>
+  <figure class="cover-wrap demo-video" id="introduction-demo" aria-label="Interax 发布 Demo">
+    <div class="demo-stage">
+    <video id="introduction-video" tabindex="0" src="https://pub-c1d7a62d198b4106bcfa7da2584eeec9.r2.dev/interax-release-demo.mp4?v=20261230" data-fallback="../assets/interax-release-demo-720p.mp4?v=20261230" poster="../assets/interax-demo-cover.webp" controls preload="metadata" playsinline aria-label="Interax 发布 Demo"></video>
+    <button class="demo-play" data-demo-play type="button" aria-controls="introduction-video" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13 8Z" fill="currentColor"/></svg><span>播放演示</span><time datetime="PT1M54S">1:54</time></button>
+    <p class="video-status" data-video-status role="status" hidden>视频暂时无法播放。<a href="../assets/interax-release-demo-720p.mp4?v=20261230">打开视频文件</a></p>
+    </div>
+  </figure>
+  <div class="article-grid">
+    <div class="article-main">
+      <details class="mobile-toc"><summary>阅读导航</summary><nav aria-label="文章目录"><ol>
+        <li><a data-toc-link href="#motivation">让工作的速度跟上交流</a></li>
+        <li><a data-toc-link href="#architecture">让规划、执行与交付同时推进</a></li>
+        <li><a data-toc-link href="#prototype">从实时语音开始</a></li>
+        <li><a data-toc-link href="#future">从实时讲解到更多应用</a></li>
+        <li><a data-toc-link href="#reading">开始使用 Interax</a></li>
+      <li><a data-toc-link href="#citation-title">引用 Interax</a></li>
+      </ol></nav></details>
+      <div class="article-body" id="article-body">
+        <p>“帮我安排一下杭州一日游。”屏幕上很快列出了上午游西湖、下午去灵隐寺的行程。看到这里，你又想到一件事。“晚上想在湖边吃饭，能再推荐一家餐厅吗？”</p>
+        <p>这时，Agent 还在画地图。你可以接着聊，眼前的行程也会接着更新。Interax 让 Agent 边规划、边动手，把做好的部分先交给你。你越早看到第一版，就越早能决定下一步怎么改。</p>
+
+        <h2 id="motivation">让工作的速度跟上交流</h2>
+        <p>语音模型让人与 AI 的交流越来越自然。与此同时，Agent 已经能够调用工具、编写代码，并完成复杂任务。将这两种能力结合起来，是构建实时交互应用的重要方向。</p>
+        <p>但接入语音之后，工作的执行方式也需要改变。如果后台仍然需要先完成整份规划，再逐步调用工具、生成内容，那么用户虽然可以随时开口，成果却未必能及时进入讨论。一次讲解可能停下来等配图，一段方案讨论也可能因为迟迟看不到初稿而失去连贯性。</p>
+        <p>我们把这件事交给 Agent 的运行框架（Harness）来协调。前台接着听你说话、回答问题，后台同时调度模型和工具。两边共享任务进展，Agent 才知道你说的“再加一家餐厅”该加到哪份行程里。</p>
+        <p>Interax 从两个方面探索这个问题。首先，已经明确的工作可以在规划过程中启动，互不依赖的内容可以并行制作，并随着各自完成逐步交付。用户能够更早看到成果，在后续工作仍在进行时提出反馈。</p>
+        <p>工作的起点也可以提前。Interax 从讨论中识别逐渐明确的意图，提前准备可能需要的材料或草稿，让用户提出要求时能够接续已有工作。</p>
+        <blockquote><p>当成果能够及时出现，用户就可以围绕它继续提问和修改。工作的推进速度，由此成为实时交互体验的一部分。</p></blockquote>
+
+        <h2 id="architecture">让规划、执行与交付同时推进</h2>
+        <p>在 Interax 里，你可以和 Voice 说话，也可以直接在画板上操作。Voice 和界面都能通过 BackendInterface 向后台发起操作、接收更新。这个共享组件通过 A2A 连接负责规划和执行的 Interax Work，也能接入其他 A2A Agent。字幕、设置等信息则在界面和 Voice 之间单独传递。</p>
+<figure id="architecture-flow" class="architecture-flow">
+<div class="figure-heading"><span>整体架构</span><span>对话、界面与后台工作</span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#686868" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+  </defs></svg>
+<svg xmlns="http://www.w3.org/2000/svg" class="wide-flow" viewBox="0 0 1200 460" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">Interax 三层架构</title>
+  <desc id="flow-desc">用户通过 UI 展示与交互，通过前台进行语音或文字对话。UI 和前台独立使用共同的 BackendInterface 操作与事件接口，经 A2A 连接 Interax Work 或其他后台 Agent。UI 与前台之间另有字幕、设置等交互通道。</desc>
+
+
+  <rect x="1" y="1" width="1198" height="458" rx="7" fill="#fafafa" stroke="none"/>
+
+  <!-- User and interaction channels. -->
+  <circle cx="74" cy="230" r="43" fill="#f0f0f0" stroke="#dedede"/>
+  <text x="74" y="237" text-anchor="middle" class="title" font-size="21">用户</text>
+  <path class="wire" d="M118 214H133Q143 214 143 204V131Q143 121 153 121H187"/>
+  <path class="packet" pathLength="100" style="--delay:0s" d="M118 214H133Q143 214 143 204V131Q143 121 153 121H187"/>
+  <path class="packet return" pathLength="100" style="--delay:5.90s" d="M118 214H133Q143 214 143 204V131Q143 121 153 121H187"/>
+  <path class="wire" d="M118 246H133Q143 246 143 256V329Q143 339 153 339H187"/>
+  <path class="packet" pathLength="100" style="--delay:0.12s" d="M118 246H133Q143 246 143 256V329Q143 339 153 339H187"/>
+  <path class="packet return" pathLength="100" style="--delay:5.78s" d="M118 246H133Q143 246 143 256V329Q143 339 153 339H187"/>
+  <text x="40" y="116" class="label">展示与交互</text>
+  <text x="40" y="351" class="label">语音 / 文字</text>
+
+  <!-- UI and frontend are independent consumers. -->
+  <rect x="190" y="42" width="290" height="152" rx="9" fill="#ffffff" stroke="#dedede"/>
+  <rect class="flow-badge" x="206" y="53" width="30" height="23" rx="6"/>
+<text x="214" y="69" class="eyebrow" fill="#222222">UI</text>
+  <text x="214" y="104" class="title">展示与交互界面</text>
+  <text x="214" y="137" class="body">网页画板、App、IM 卡片</text>
+  <text x="214" y="171" class="label">自由实现，也可以没有 UI</text>
+
+  <rect x="190" y="266" width="290" height="152" rx="9" fill="#ffffff" stroke="#dedede"/>
+  <rect class="flow-badge" x="206" y="277" width="86" height="23" rx="6"/>
+<text x="214" y="293" class="eyebrow" fill="#222222">FRONTEND</text>
+  <text x="214" y="328" class="title">Interax Voice</text>
+  <text x="214" y="361" class="body">对话输入输出与模型调度</text>
+  <text x="214" y="395" class="label">模型工具、上下文、Pipecat</text>
+
+  <path class="wire" d="M 293 198 V 262"/>
+  <path class="packet" pathLength="100" style="--delay:0.58s" d="M 293 198 V 262"/>
+  <path class="packet return" pathLength="100" style="--delay:5.32s" d="M 293 198 V 262"/>
+  <text x="310" y="226" class="label">字幕与设置</text>
+  <text x="310" y="247" class="label">RTVI 等传输</text>
+
+  <!-- Shared access is a component, not a fourth application layer. -->
+  <path class="wire" d="M484 121H538Q550 121 550 133V180Q550 192 562 192H611"/>
+  <path class="packet" pathLength="100" style="--delay:1.05s" d="M484 121H538Q550 121 550 133V180Q550 192 562 192H611"/>
+  <path class="packet return" pathLength="100" style="--delay:4.85s" d="M484 121H538Q550 121 550 133V180Q550 192 562 192H611"/>
+  <path class="wire" d="M484 339H538Q550 339 550 327V280Q550 268 562 268H611"/>
+  <path class="packet" pathLength="100" style="--delay:1.17s" d="M484 339H538Q550 339 550 327V280Q550 268 562 268H611"/>
+  <path class="packet return" pathLength="100" style="--delay:4.73s" d="M484 339H538Q550 339 550 327V280Q550 268 562 268H611"/>
+  <text x="550" y="93" text-anchor="middle" class="label">统一操作</text>
+  <text x="550" y="374" text-anchor="middle" class="label">共享事件</text>
+
+  <text x="727" y="128" text-anchor="middle" class="label">前台与 UI 共同使用</text>
+  <rect x="615" y="151" width="225" height="158" rx="9" fill="#f0f0f0" stroke="#dedede"/>
+  <text x="727" y="184" text-anchor="middle" class="eyebrow" fill="#686868">共享接入组件</text>
+  <text x="727" y="218" text-anchor="middle" class="body" font-size="21" font-weight="500" fill="#222222">BackendInterface</text>
+  <text x="727" y="251" text-anchor="middle" class="body">能力发现、操作与状态同步</text>
+  <text x="727" y="284" text-anchor="middle" class="label">可选扩展：通知时间线、HTML</text>
+
+  <path class="wire" d="M 844 230 H 925"/>
+  <path class="packet" pathLength="100" style="--delay:2.25s" d="M 844 230 H 925"/>
+  <path class="packet return" pathLength="100" style="--delay:3.65s" d="M 844 230 H 925"/>
+  <text x="885" y="211" text-anchor="middle" font-size="16" font-weight="500" fill="#686868">A2A</text>
+
+  <!-- Backend publishes task state and artifacts. -->
+  <rect x="929" y="151" width="243" height="158" rx="9" fill="#ffffff" stroke="#dedede"/>
+  <rect class="flow-badge" x="942" y="164" width="80" height="23" rx="6"/>
+<text x="950" y="180" class="eyebrow" fill="#222222">BACKEND</text>
+  <text x="950" y="217" class="title">Interax Work</text>
+  <text x="950" y="249" class="body">或其他 A2A Agent</text>
+  <text x="950" y="283" class="label">规划执行，发布状态和产物</text>
+</svg>
+
+<svg viewBox="0 0 420 608" class="compact-flow" aria-hidden="true"><rect x="158" y="10" width="104" height="40" rx="9" fill="#f0f0f0" stroke="#dedede"/>
+<text x="210" y="36" text-anchor="middle" class="title">用户</text>
+<text x="85" y="26" text-anchor="middle" class="label">展示与交互</text>
+<text x="335" y="26" text-anchor="middle" class="label">语音 / 文字</text>
+<rect x="6" y="94" width="176" height="146" rx="9" fill="#ffffff" stroke="#dedede"/>
+<rect x="238" y="94" width="176" height="146" rx="9" fill="#ffffff" stroke="#dedede"/>
+<rect class="flow-badge" x="79" y="103" width="30" height="23" rx="6"/>
+<text x="94" y="119" text-anchor="middle" class="eyebrow">UI</text>
+<text x="94" y="148" text-anchor="middle" class="title">展示与交互界面</text>
+<text x="94" y="177" text-anchor="middle" class="label">网页画板、App</text>
+<text x="94" y="200" text-anchor="middle" class="label">IM 卡片</text>
+<text x="94" y="223" text-anchor="middle" class="label">界面可选</text>
+<rect class="flow-badge" x="283" y="103" width="86" height="23" rx="6"/>
+<text x="326" y="119" text-anchor="middle" class="eyebrow">FRONTEND</text>
+<text x="326" y="148" text-anchor="middle" class="title">Interax Voice</text>
+<text x="326" y="177" text-anchor="middle" class="label">对话与模型调度</text>
+<text x="326" y="200" text-anchor="middle" class="label">工具与上下文</text>
+<text x="326" y="223" text-anchor="middle" class="label">Pipecat</text>
+<text x="210" y="82" text-anchor="middle" class="label">通过 RTVI 传递字幕与设置</text>
+<text x="210" y="155" text-anchor="middle" class="eyebrow">RTVI</text>
+<text x="157" y="276" text-anchor="middle" class="label">统一操作</text>
+<text x="264" y="276" text-anchor="middle" class="label">共享事件</text>
+<rect x="48" y="304" width="324" height="115" rx="9" fill="#f0f0f0" stroke="#dedede"/>
+<text x="210" y="328" text-anchor="middle" class="eyebrow">前台与 UI 共享接入组件</text>
+<text x="210" y="355" text-anchor="middle" class="title">BackendInterface</text>
+<text x="210" y="381" text-anchor="middle" class="label">能力发现、操作与状态同步</text>
+<text x="210" y="404" text-anchor="middle" class="label">扩展：通知时间线、HTML</text>
+<text x="246" y="454" text-anchor="middle" class="label">A2A</text>
+<rect x="48" y="483" width="324" height="115" rx="9" fill="#ffffff" stroke="#dedede"/>
+<rect class="flow-badge" x="170" y="492" width="80" height="23" rx="6"/>
+<text x="210" y="508" text-anchor="middle" class="eyebrow">BACKEND</text>
+<text x="210" y="536" text-anchor="middle" class="title">Interax Work</text>
+<text x="210" y="561" text-anchor="middle" class="label">或其他 A2A Agent</text>
+<text x="210" y="584" text-anchor="middle" class="label">规划执行，发布状态和产物</text>
+<path class="wire" d="M154 38H76Q64 38 64 50V90"/>
+  <path class="packet" pathLength="100" style="--delay:0s" d="M154 38H76Q64 38 64 50V90"/>
+  <path class="packet return" pathLength="100" style="--delay:5.90s" d="M154 38H76Q64 38 64 50V90"/>
+<path class="wire" d="M266 38H344Q356 38 356 50V90"/>
+  <path class="packet" pathLength="100" style="--delay:0.12s" d="M266 38H344Q356 38 356 50V90"/>
+  <path class="packet return" pathLength="100" style="--delay:5.78s" d="M266 38H344Q356 38 356 50V90"/>
+<path class="wire" d="M186 171H234"/>
+  <path class="packet" pathLength="100" style="--delay:0.58s" d="M186 171H234"/>
+  <path class="packet return" pathLength="100" style="--delay:5.32s" d="M186 171H234"/>
+<path class="wire" d="M94 244V300"/>
+  <path class="packet" pathLength="100" style="--delay:1.05s" d="M94 244V300"/>
+  <path class="packet return" pathLength="100" style="--delay:4.85s" d="M94 244V300"/>
+<path class="wire" d="M326 244V300"/>
+  <path class="packet" pathLength="100" style="--delay:1.17s" d="M326 244V300"/>
+  <path class="packet return" pathLength="100" style="--delay:4.73s" d="M326 244V300"/>
+<path class="wire" d="M210 423V479"/>
+  <path class="packet" pathLength="100" style="--delay:2.25s" d="M210 423V479"/>
+  <path class="packet return" pathLength="100" style="--delay:3.65s" d="M210 423V479"/>
+</svg>
+<figcaption><span>操作请求</span><span>事件与成果</span></figcaption></figure>
+        <h3>计划逐步形成，执行随之展开</h3>
+        <p>在 Interax Work 中，一项工作已经明确，就可以交给执行单元，无需等待整份计划生成。调度器根据依赖与资源安排执行，让互不影响的工作同时推进，需要前序结果的工作自然接续。规划和执行由此利用同一段时间，把原本串行的等待转化为并行的推进。</p>
+        <p>以规划一次旅行为例，整理行程和绘制景点图可以并行，出行提醒则根据已经完成的行程继续准备。当你还在和 Agent 讨论旅行偏好时，第一版行程就可以先进入讨论，景点图和出行提醒则继续在后台完善。</p>
+        <figure id="work-architecture" class="work-architecture">
+          <div class="figure-heading"><span>一次任务如何展开</span><span>杭州一日游</span></div>
+          <iframe src="../assets/work-architecture-v7.html?v=diagram-v4&amp;lang=zh" title="Interax Work 的增量规划、依赖调度、逐步交付与用户追加要求" loading="lazy" sandbox="allow-scripts"></iframe>
+        </figure>
+        <h3>成果逐步交付，状态持续传递</h3>
+        <p>每部分成果完成后，都可以加入用户看到的内容。用户因此能先查看行程，在景点图和出行提醒仍在生成时继续讨论。</p>
+        <p>这需要前后台共享足够明确的状态。Work 维护计划、内容项、页面和版本，A2A 适配器观察状态与工作区变化，将它们映射为任务事件和 Artifact。Voice 与浏览器据此跟进进展、更新成果。任务进展和可展示的内容分别传递，界面可以在整个任务结束前呈现已经可用的部分。</p>
+        <h3>新的要求进入后续规划</h3>
+        <p>工作进行期间，用户也可能产生新的想法。例如，看到行程后追加一句“再加一个晚餐推荐”，系统会将这个要求带入后续规划，在已有成果上补充任务。对于需要修改的要求，也可以调整尚未执行的工作。这种持续引导（steering）让计划能够随着交流更新。</p>
+        <p>用户可以先看一部分，再决定下一步。一个新想法、一处修改，或一句“换个方向试试”，都可以成为后续工作的输入。已有成果为讨论提供参照，讨论又为接下来的生成指明方向。</p>
+        <p>规划、执行、交付与反馈由此交错推进。第一份可用成果更早进入讨论，也为后续工作留下了调整的空间。</p>
+
+        <h2 id="prototype">从实时语音开始</h2>
+        <p>Interax 的当前原型以语音交互为入口，将对话、后台执行和页面展示连接起来。用户可以在交流中提出制作要求，也可以在 Agent 工作期间继续提问。页面已有可用内容时，就能进入界面，后续修改也可以围绕已有成果继续。</p>
+        <h3>在等待中准备，随对话修正</h3>
+        <p>我们也在探索如何利用交流中的时间提前准备。对话侧可以在等待用户说完时生成候选回复，在确认轮次结束后接续输出。如果用户继续说话，就撤回这次准备，跟随新的表达重新组织回应。</p>
+        <p>Voice Intent 则关注讨论中逐渐明确的意图，尝试提前准备相关材料或草稿。它独立观察对话、推进后台工作，并把可复用的成果汇报给主对话。当用户提出制作或展示要求时，主对话就有机会接续这些准备，把讨论更快地带到具体成果上。</p>
+        <aside class="mechanism-note" aria-labelledby="preparation-title">
+          <div><h4 id="preparation-title">让准备发生在需求之前</h4><p>聊到一个想法时，相关材料可以已经开始整理。等到用户说“帮我做出来”，Agent 便有机会从已有草稿继续推进。交流中的时间，也成为工作的准备时间。</p></div>
+        </aside>
+        <h3>让已有交流成为当下的参考</h3>
+        <p>Voice Memory 从对话中提取并保存重要事实，在后续交流中召回相关背景与偏好，减少用户反复说明的负担。Voice Intent 为接下来可能需要的工作做准备，Voice Memory 为当前对话提供已有交流中的参考。对未来需求的准备与对过去交流的记忆，共同帮助 Agent 接续一段更长的协作。</p>
+        <p>在部署上，ASR、TTS 和对话模型通过配置选择供应方，可以使用云端 API，也可以连接受支持的本地服务。轮次判定、打断、任务观察和成果展示由运行时协调。开发者因此可以在相同的交互流程中尝试不同模型组合。</p>
+
+        <h2 id="future">从实时讲解到更多应用</h2>
+        <p>Live Lecture 是基于 Interax 的一个应用实例。Agent 讲解时，后台可以继续准备课件。学习者提出问题后，应用协调讲述的打断与恢复，并让页面内容与讲解保持对应。这个场景帮助我们检验，对话、后台工作和成果展示能否配合人的学习过程。</p>
+        <figure class="demo-video" id="livelecture-demo" aria-label="Live Lecture 产品演示">
+    <video src="https://pub-c1d7a62d198b4106bcfa7da2584eeec9.r2.dev/livelecture-product-demo.mp4?v=20261230" data-fallback="../assets/livelecture-product-demo-720p.mp4?v=20261230" poster="../assets/livelecture-product-demo-poster.webp?v=20261230" controls preload="metadata" playsinline aria-label="Live Lecture 产品演示"></video>
+    <p class="video-status" data-video-status role="status" hidden>视频暂时无法播放。<a href="../assets/livelecture-product-demo-720p.mp4?v=20261230">打开视频文件</a></p>
+  </figure>
+        <p>Live Lecture 将讲述、课程状态和页面联动放在独立应用中，通过 VoiceApplication、SessionExtension、应用 Skill 和 Artifact 发布器接入框架。框架提供会话与任务机制，应用保留自己的教学流程和内容组织方式。</p>
+        <p>类似的需求也存在于方案讨论和协作创作中。不同应用有各自的工具、内容形式与交互习惯。Interax 希望把对话与工作的协调机制沉淀下来，并通过模型适配、工具、Skill 和会话扩展，让开发者在此基础上构建自己的应用。</p>
+        <div class="outlook"><h3>我们希望继续推进的交互体验</h3><ul><li>第一份可用成果何时出现，能否及时进入讨论。</li><li>用户的新要求多久能够影响后续工作。</li><li>提前准备的内容有多少被实际复用。</li><li>多次修改之后，对话、任务和页面能否保持连贯。</li></ul></div>
+        <p>我们也希望继续探索更多模态，让这套 Harness 成为未来人机实时交互应用可以复用的基础。从一段持续的对话出发，让 Agent 的工作真正参与人的思考、学习与创作。</p>
+
+        <h2 id="reading">开始使用 Interax</h2>
+        <p>Interax 将这套探索开放给开发者。欢迎从语音原型开始体验，也欢迎带着自己的工具、模型和应用场景，一起构建更自然的实时交互。</p>
+        <div class="resource-list">
+          <a href="https://interax.sii.edu.cn"><span><strong>Interax Demo</strong><small>在线体验实时语音交互</small></span></a>
+          <a href="https://github.com/Open-Interaction-Lab/Interax"><span><strong>Interax 项目</strong><small>框架源码、配置与运行入口</small></span></a>
+          <a href="https://github.com/Open-Interaction-Lab/Interax/blob/main/docs/architecture.zh-CN.md"><span><strong>框架架构</strong><small>Voice、Work、A2A 与浏览器的职责边界</small></span></a>
+          <a href="https://github.com/Open-Interaction-Lab/Interax/blob/main/docs/extensions.zh-CN.md"><span><strong>二次开发指南</strong><small>通过 Skill、工具和会话扩展构建应用</small></span></a>
+          <a href="https://github.com/Open-Interaction-Lab/Interax/blob/main/examples/live-lecture/README.zh-CN.md"><span><strong>Live Lecture</strong><small>独立语音讲课应用与实现示例</small></span></a>
+        </div>
+        <section class="citation" aria-labelledby="citation-title">
+          <h2 id="citation-title">引用 Interax</h2>
+          <figure class="citation-code">
+            <figcaption><span>BibTeX</span><button type="button" id="copy-citation">复制引用</button><span id="citation-status" role="status" aria-live="polite"></span></figcaption>
+            <pre><code id="bibtex"><span class="entry">@misc</span>{interax,
+    title = <span class="value">{Interax: An Open-Source Agentic Harness for Real-Time Interaction}</span>,
+    url = <span class="value">{https://github.com/Open-Interaction-Lab/Interax}</span>,
+    author = <span class="value">{Zixuan Jiang and Wenming Tu and Ruiyang Xu and Haohui Xie and
+              Tianrui Wang and Zhifei Xie and Zhaoyang Ye and Lanxue Zhang and
+              Bokai Xu and Tianyu Xie and Shaolei Zhang and
+              Zilong Zheng and Ziyang Ma and Xie Chen}</span>,
+    year = <span class="value">{2026}</span>
+}</code></pre>
+          </figure>
+          <div class="citation-contacts"><span>联系</span><a href="mailto:tuwenming@sjtu.edu.cn">Wenming Tu</a><a href="mailto:zixuanjiang2006@gmail.com">Zixuan Jiang</a></div>
+        </section>
+      </div>
+    </div>
+    <aside class="toc" aria-label="阅读导航">
+      <p class="toc-title">本文目录</p>
+      <nav aria-label="文章章节"><ol>
+        <li><a data-toc-link href="#motivation">让工作的速度跟上交流</a></li>
+        <li><a data-toc-link href="#architecture">让规划、执行与交付同时推进</a></li>
+        <li><a data-toc-link href="#prototype">从实时语音开始</a></li>
+        <li><a data-toc-link href="#future">从实时讲解到更多应用</a></li>
+        <li><a data-toc-link href="#reading">开始使用 Interax</a></li>
+      <li><a data-toc-link href="#citation-title">引用 Interax</a></li>
+      </ol></nav>
+      <a class="back-to-top" href="#top">回到顶部</a>
+    </aside>
+  </div>
+</article>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <a class="footer-brand" href="#top" aria-label="Open Interaction Lab，返回顶部"><img src="../assets/oil-wordmark.svg" width="670" height="180" alt="Open Interaction Lab"></a>
+    <p>为持续交互，构建可复用的基础。</p>
+  </div>
+  <img class="footer-tracks" src="../assets/oil-tracks.svg" width="620" height="500" alt="" aria-hidden="true">
+</footer>
+<script type="module" src="../article.js?v=demo-entry-v1"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title description">
+  <title id="title">Interax 三层架构</title>
+  <desc id="description">用户通过 UI 展示与交互，通过前台进行语音或文字对话。UI 和前台独立使用共同的 BackendInterface 操作与事件接口，经 A2A 连接 Interax Work 或其他后台 Agent。UI 与前台之间另有字幕、设置等交互通道。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#667168" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      text { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+      .title { font-size: 23px; font-weight: 500; fill: #202820; }
+      .body { font-size: 17px; fill: #202820; }
+      .label { font-size: 15px; fill: #667168; }
+      .eyebrow { font-size: 13px; font-weight: 500; letter-spacing: 1.4px; }
+      .wire { fill: none; stroke: #cbd5c6; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; marker-start: url(#arrow); marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="458" rx="7" fill="#faf9f5" stroke="none"/>
+
+  <!-- User and interaction channels. -->
+  <circle cx="74" cy="230" r="43" fill="#e6f1eb" stroke="#e2e6df"/>
+  <text x="74" y="237" text-anchor="middle" class="title" font-size="21">用户</text>
+  <path class="wire" d="M 118 214 H 143 V 121 H 187"/>
+  <path class="wire" d="M 118 246 H 143 V 339 H 187"/>
+  <text x="40" y="116" class="label">展示与交互</text>
+  <text x="40" y="351" class="label">语音 / 文字</text>
+
+  <!-- UI and frontend are independent consumers. -->
+  <rect x="190" y="42" width="290" height="152" rx="9" fill="#ffffff" stroke="#e2e6df"/>
+  <text x="214" y="69" class="eyebrow" fill="#1f513b">01 / UI</text>
+  <text x="214" y="104" class="title">展示与交互界面</text>
+  <text x="214" y="137" class="body">网页画板、App、IM 卡片</text>
+  <text x="214" y="171" class="label">自由实现，也可以没有 UI</text>
+
+  <rect x="190" y="266" width="290" height="152" rx="9" fill="#ffffff" stroke="#e2e6df"/>
+  <text x="214" y="293" class="eyebrow" fill="#1f513b">02 / FRONTEND</text>
+  <text x="214" y="328" class="title">Interax Voice</text>
+  <text x="214" y="361" class="body">对话输入输出与模型调度</text>
+  <text x="214" y="395" class="label">模型工具、上下文、Pipecat</text>
+
+  <path class="wire" d="M 293 198 V 262"/>
+  <text x="310" y="226" class="label">字幕与设置</text>
+  <text x="310" y="247" class="label">RTVI 等传输</text>
+
+  <!-- Shared access is a component, not a fourth application layer. -->
+  <path class="wire" d="M 484 121 H 550 V 192 H 611"/>
+  <path class="wire" d="M 484 339 H 550 V 268 H 611"/>
+  <text x="550" y="93" text-anchor="middle" class="label">统一操作</text>
+  <text x="550" y="374" text-anchor="middle" class="label">共享事件</text>
+
+  <text x="727" y="128" text-anchor="middle" class="label">前台与 UI 共同使用</text>
+  <rect x="615" y="151" width="225" height="158" rx="9" fill="#e6f1eb" stroke="#e2e6df"/>
+  <text x="727" y="184" text-anchor="middle" class="eyebrow" fill="#667168">共享接入组件</text>
+  <text x="727" y="218" text-anchor="middle" font-size="21" font-weight="500" fill="#202820">BackendInterface</text>
+  <text x="727" y="251" text-anchor="middle" class="body">能力发现、操作与状态同步</text>
+  <text x="727" y="284" text-anchor="middle" class="label">可选扩展：通知时间线、HTML</text>
+
+  <path class="wire" d="M 844 230 H 925"/>
+  <text x="885" y="211" text-anchor="middle" font-size="16" font-weight="500" fill="#667168">A2A</text>
+
+  <!-- Backend publishes task state and artifacts. -->
+  <rect x="929" y="151" width="243" height="158" rx="9" fill="#ffffff" stroke="#e2e6df"/>
+  <text x="950" y="180" class="eyebrow" fill="#1f513b">03 / BACKEND</text>
+  <text x="950" y="217" class="title">Interax Work</text>
+  <text x="950" y="249" class="body">或其他 A2A Agent</text>
+  <text x="950" y="283" class="label">规划执行，发布状态和产物</text>
+</svg>
